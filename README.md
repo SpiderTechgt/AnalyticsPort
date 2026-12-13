@@ -41,7 +41,7 @@ No single lens tells the whole story. Looking at all three side by side is the p
 ![Cloud market share Q3 2025 vs Q3 2026](charts/05_cloud_market_share.png)
 
 ### 6. Databricks vs Snowflake vs Microsoft Fabric
-![Databricks, Snowflake and Microsoft Fabric annualized revenue](charts/06_databricks_vs_snowflake.png)
+![Databricks, Snowflake and Microsoft Fabric annualized revenue](charts/06_lakehouse_revenue.png)
 
 ### 7. Microsoft Fabric adoption
 ![Microsoft Fabric paid customers](charts/07_fabric_paid_customers.png)

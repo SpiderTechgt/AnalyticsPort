@@ -167,7 +167,7 @@ def chart_lakehouse():
     ax.set_axisbelow(True)
     ax.set_ylabel("Annualized revenue (USD billions)")
     ax.set_title("Databricks has overtaken Snowflake; Microsoft Fabric passed $2B", pad=22)
-    finish(fig, ax, "06_databricks_vs_snowflake.png",
+    finish(fig, ax, "06_lakehouse_revenue.png",
            "Databricks & Fabric: company-reported run-rate. Snowflake: quarterly product revenue × 4",
            "Databricks press releases; Snowflake Q3 FY26 & FY27 results; Microsoft FY26 Q2 earnings call")
 
