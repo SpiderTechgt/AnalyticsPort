@@ -1,7 +1,5 @@
 """Data quality checks. The workflow runs these before it rebuilds or commits charts."""
-import io
 import sys
-import zipfile
 from pathlib import Path
 
 import pandas as pd
@@ -60,28 +58,38 @@ def test_revenue_is_positive_and_dated():
 
 # ---------- unit tests for the fetch scripts, using small fake inputs ----------
 
-def test_survey_usage_math():
-    answers = pd.Series(["PostgreSQL;MySQL", "PostgreSQL", None, "SQLite"])
-    out = fetch_stackoverflow.usage(answers, "database").set_index("technology")
-    assert out.loc["PostgreSQL", "pct_used"] == pytest.approx(66.7)  # 2 of 3 who answered
-    assert out.loc["MySQL", "pct_used"] == pytest.approx(33.3)
-    assert (out["respondents"] == 3).all()
+def test_survey_parser_old_layout():
+    doc = {"Database": {"datasets": {"Database": {"total_respondents": 200, "data": [
+        {"response": "PostgreSQL", "percent": 0.5565}, {"response": "Other", "percent": 0.02}]}}},
+        "Platform": {"datasets": {"Platform": {"total_respondents": 150, "data": [
+            {"response": "Docker", "percent": 0.71}, {"response": "Amazon Web Services (AWS)", "percent": 0.433}]}}}}
+    df = fetch_stackoverflow.extract(2025, doc).set_index("technology")
+    assert df.loc["PostgreSQL", "pct_used"] == 55.6
+    assert "Other" not in df.index and "Docker" not in df.index  # tools filtered out
+    assert df.loc["AWS", "respondents"] == 150
 
 
-def test_cloud_filter_drops_tools_and_dedupes():
-    answers = pd.Series(["Amazon Web Services (AWS);Docker;npm", "Microsoft Azure;AWS", "Docker"])
-    out = fetch_stackoverflow.usage(answers, "cloud").set_index("technology")
-    assert "Docker" not in out.index
-    assert out.loc["AWS", "pct_used"] == pytest.approx(66.7)  # second row counted once
+def test_survey_parser_new_layout():
+    doc = {"Databases": {"meta": {"slices": [{"slice_type": "all", "n": 100}, {"slice_type": "workexp", "n": 40}]},
+                         "data": [{"slice": 0, "response": "PostgreSQL", "pct": 0.579},
+                                  {"slice": 1, "response": "PostgreSQL", "pct": 0.9}]},
+           "CloudPlat": {"meta": {"slices": [{"slice_type": "all", "n": 90}]},
+                         "data": [{"slice": 0, "response": "Hetzner Cloud", "pct": 0.05},
+                                  {"slice": 0, "response": "npm", "pct": 0.5}]}}
+    df = fetch_stackoverflow.extract(2026, doc).set_index("technology")
+    assert df.loc["PostgreSQL", "pct_used"] == 57.9  # the "all respondents" slice only
+    assert df.loc["Hetzner", "respondents"] == 90
+    assert "npm" not in df.index
 
 
-def test_reads_survey_zip():
-    csv = "ResponseId,DatabaseHaveWorkedWith,PlatformHaveWorkedWith\n1,PostgreSQL,Microsoft Azure\n"
-    buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w") as zf:
-        zf.writestr("survey_results_public.csv", csv)
-    df = fetch_stackoverflow.read_answers(buf.getvalue())
-    assert list(df.columns) == ["DatabaseHaveWorkedWith", "PlatformHaveWorkedWith"]
+def test_survey_matches_published_2025_figures():
+    """The pipeline must reproduce the numbers Stack Overflow shows on its site."""
+    path = DATA / "so_survey_usage.csv"
+    if not path.exists():
+        pytest.skip("pipeline has not run yet")
+    df = pd.read_csv(path).query("year == 2025").set_index(["category", "technology"])["pct_used"]
+    assert df[("database", "PostgreSQL")] == 55.6
+    assert df[("cloud", "AWS")] == 43.3
 
 
 def test_dbengines_parser():

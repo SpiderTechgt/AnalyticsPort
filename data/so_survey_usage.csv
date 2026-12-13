@@ -1,1 +1,198 @@
 year,category,technology,pct_used,respondents
+2023,cloud,AWS,48.6,69549
+2023,cloud,Microsoft Azure,26.0,69549
+2023,cloud,Google Cloud,23.9,69549
+2023,cloud,Firebase,15.5,69549
+2023,cloud,Cloudflare,15.2,69549
+2023,cloud,DigitalOcean,13.4,69549
+2023,cloud,Heroku,12.0,69549
+2023,cloud,Vercel,10.7,69549
+2023,cloud,Netlify,9.0,69549
+2023,cloud,Hetzner,4.4,69549
+2023,cloud,Akamai (Linode),4.0,69549
+2023,cloud,OVHcloud,3.4,69549
+2023,cloud,Oracle Cloud,2.6,69549
+2023,cloud,Fly.io,2.4,69549
+2023,cloud,Vultr,2.0,69549
+2023,cloud,Render,1.8,69549
+2023,cloud,IBM Cloud,1.2,69549
+2023,cloud,Scaleway,0.9,69549
+2023,database,PostgreSQL,45.6,76634
+2023,database,MySQL,41.1,76634
+2023,database,SQLite,30.9,76634
+2023,database,MongoDB,25.5,76634
+2023,database,Microsoft SQL Server,25.4,76634
+2023,database,Redis,20.4,76634
+2023,database,MariaDB,17.6,76634
+2023,database,Elasticsearch,13.4,76634
+2023,database,Oracle,9.8,76634
+2023,database,DynamoDB,8.9,76634
+2023,database,Firebase Realtime Database,6.4,76634
+2023,database,Cloud Firestore,6.4,76634
+2023,database,BigQuery,4.5,76634
+2023,database,Microsoft Access,4.2,76634
+2023,database,H2,3.7,76634
+2023,database,Cosmos DB,3.5,76634
+2023,database,Supabase,2.8,76634
+2023,database,InfluxDB,2.7,76634
+2023,database,Cassandra,2.5,76634
+2023,database,Snowflake,2.4,76634
+2023,database,Neo4j,1.9,76634
+2023,database,IBM Db2,1.8,76634
+2023,database,Solr,1.6,76634
+2023,database,Firebird,1.5,76634
+2023,database,Couch DB,1.2,76634
+2023,database,Clickhouse,1.1,76634
+2023,database,Cockroachdb,1.0,76634
+2023,database,Couchbase,0.8,76634
+2023,database,DuckDB,0.6,76634
+2023,database,Datomic,0.3,76634
+2023,database,RavenDB,0.3,76634
+2023,database,TiDB,0.2,76634
+2024,cloud,AWS,48.0,46261
+2024,cloud,Microsoft Azure,27.8,46261
+2024,cloud,Google Cloud,25.1,46261
+2024,cloud,Cloudflare,15.1,46261
+2024,cloud,Firebase,13.9,46261
+2024,cloud,Vercel,11.9,46261
+2024,cloud,DigitalOcean,11.7,46261
+2024,cloud,Heroku,8.2,46261
+2024,cloud,Netlify,7.0,46261
+2024,cloud,Hetzner,5.0,46261
+2024,cloud,Supabase,3.8,46261
+2024,cloud,Akamai (Linode),3.1,46261
+2024,cloud,OVHcloud,3.0,46261
+2024,cloud,Oracle Cloud,2.9,46261
+2024,cloud,Render,2.8,46261
+2024,cloud,Fly.io,2.6,46261
+2024,cloud,Vultr,1.7,46261
+2024,cloud,Alibaba Cloud,1.2,46261
+2024,cloud,IBM Cloud,1.1,46261
+2024,cloud,Scaleway,0.9,46261
+2024,database,PostgreSQL,48.7,52418
+2024,database,MySQL,40.2,52418
+2024,database,SQLite,33.1,52418
+2024,database,Microsoft SQL Server,25.3,52418
+2024,database,MongoDB,24.8,52418
+2024,database,Redis,20.0,52418
+2024,database,MariaDB,17.2,52418
+2024,database,Elasticsearch,12.5,52418
+2024,database,Oracle,10.1,52418
+2024,database,DynamoDB,7.9,52418
+2024,database,Firebase Realtime Database,5.8,52418
+2024,database,Cloud Firestore,5.4,52418
+2024,database,BigQuery,4.8,52418
+2024,database,Microsoft Access,4.2,52418
+2024,database,Supabase,4.0,52418
+2024,database,H2,3.8,52418
+2024,database,Cosmos DB,3.3,52418
+2024,database,Snowflake,2.6,52418
+2024,database,InfluxDB,2.6,52418
+2024,database,Cassandra,2.4,52418
+2024,database,Databricks SQL,1.9,52418
+2024,database,Neo4j,1.9,52418
+2024,database,IBM Db2,1.7,52418
+2024,database,Clickhouse,1.7,52418
+2024,database,Solr,1.5,52418
+2024,database,DuckDB,1.4,52418
+2024,database,Firebird,1.1,52418
+2024,database,Couch DB,1.0,52418
+2024,database,Cockroachdb,1.0,52418
+2024,database,Couchbase,0.7,52418
+2024,database,Presto,0.6,52418
+2024,database,Datomic,0.4,52418
+2024,database,EventStoreDB,0.3,52418
+2024,database,RavenDB,0.3,52418
+2024,database,TiDB,0.2,52418
+2025,cloud,AWS,43.3,24473
+2025,cloud,Microsoft Azure,26.3,24473
+2025,cloud,Google Cloud,24.6,24473
+2025,cloud,Cloudflare,20.1,24473
+2025,cloud,Firebase,13.1,24473
+2025,cloud,DigitalOcean,10.7,24473
+2025,cloud,Vercel,10.6,24473
+2025,cloud,Netlify,5.9,24473
+2025,cloud,Heroku,5.4,24473
+2025,cloud,Supabase,5.4,24473
+2025,cloud,Railway,1.5,24473
+2025,cloud,IBM Cloud,1.2,24473
+2025,cloud,Yandex Cloud,0.7,24473
+2025,database,PostgreSQL,55.6,26083
+2025,database,MySQL,40.5,26083
+2025,database,SQLite,37.5,26083
+2025,database,Microsoft SQL Server,30.2,26083
+2025,database,Redis,28.0,26083
+2025,database,MongoDB,24.0,26083
+2025,database,MariaDB,22.5,26083
+2025,database,Elasticsearch,16.7,26083
+2025,database,Oracle,10.6,26083
+2025,database,DynamoDB,9.8,26083
+2025,database,BigQuery,6.5,26083
+2025,database,Supabase,6.0,26083
+2025,database,Cloud Firestore,5.7,26083
+2025,database,H2,5.0,26083
+2025,database,Firebase Realtime Database,5.0,26083
+2025,database,Microsoft Access,4.8,26083
+2025,database,Cosmos DB,4.6,26083
+2025,database,Snowflake,4.1,26083
+2025,database,InfluxDB,3.7,26083
+2025,database,Databricks SQL,3.4,26083
+2025,database,DuckDB,3.3,26083
+2025,database,Cassandra,2.9,26083
+2025,database,Neo4j,2.6,26083
+2025,database,Valkey,2.4,26083
+2025,database,Clickhouse,2.4,26083
+2025,database,IBM Db2,2.4,26083
+2025,database,Amazon Redshift,2.3,26083
+2025,database,Cockroachdb,1.0,26083
+2025,database,Pocketbase,1.0,26083
+2025,database,Datomic,0.6,26083
+2026,cloud,AWS,41.8,10889
+2026,cloud,Microsoft Azure,25.1,10889
+2026,cloud,Cloudflare,24.6,10889
+2026,cloud,Google Cloud,24.5,10889
+2026,cloud,Firebase,11.1,10889
+2026,cloud,Vercel,10.7,10889
+2026,cloud,DigitalOcean,9.6,10889
+2026,cloud,Hetzner,7.8,10889
+2026,cloud,Supabase,6.9,10889
+2026,cloud,Netlify,5.6,10889
+2026,cloud,Heroku,3.6,10889
+2026,cloud,OVHcloud,3.3,10889
+2026,cloud,Fly.io,3.2,10889
+2026,cloud,Render,3.0,10889
+2026,cloud,Oracle Cloud,2.8,10889
+2026,cloud,Railway,2.6,10889
+2026,cloud,Vultr,1.6,10889
+2026,cloud,Scaleway,1.4,10889
+2026,cloud,IBM Cloud,1.3,10889
+2026,database,PostgreSQL,57.9,12061
+2026,database,SQLite,42.1,12061
+2026,database,MySQL,35.1,12061
+2026,database,Redis,28.3,12061
+2026,database,Microsoft SQL Server,27.1,12061
+2026,database,MariaDB,20.3,12061
+2026,database,MongoDB,19.0,12061
+2026,database,Elasticsearch,14.8,12061
+2026,database,Oracle,9.4,12061
+2026,database,DynamoDB,9.3,12061
+2026,database,Supabase,7.7,12061
+2026,database,BigQuery,6.7,12061
+2026,database,DuckDB,5.7,12061
+2026,database,Valkey,5.0,12061
+2026,database,Cloud Firestore,4.8,12061
+2026,database,H2,4.7,12061
+2026,database,Snowflake,4.5,12061
+2026,database,Cosmos DB,4.3,12061
+2026,database,Databricks SQL,4.2,12061
+2026,database,Firebase Realtime Database,4.2,12061
+2026,database,Microsoft Access,4.0,12061
+2026,database,InfluxDB,3.6,12061
+2026,database,Clickhouse,3.6,12061
+2026,database,Neo4j,2.8,12061
+2026,database,Cassandra,2.5,12061
+2026,database,IBM Db2,2.2,12061
+2026,database,Amazon Redshift,2.2,12061
+2026,database,Pocketbase,1.1,12061
+2026,database,Cockroachdb,1.0,12061
+2026,database,Datomic,0.5,12061

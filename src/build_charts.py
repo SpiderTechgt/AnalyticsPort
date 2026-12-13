@@ -242,7 +242,7 @@ def chart_so_database_trend():
     ax.set_title("How developer database usage has shifted year to year", pad=22)
     finish(fig, ax, "08_so_database_trend.png",
            f"This year's top 6 databases, Stack Overflow Developer Survey {years[0]}–{years[-1]}",
-           "Stack Overflow Developer Survey raw data, computed by src/fetch_stackoverflow.py")
+           "Stack Overflow Developer Survey official results (StackExchange/Survey), collected by src/fetch_stackoverflow.py")
 
 
 def chart_dbengines_latest():

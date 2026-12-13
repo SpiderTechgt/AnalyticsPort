@@ -3,3 +3,5 @@ matplotlib>=3.7
 requests>=2.31
 lxml>=5.0
 pytest>=8.0
+cryptography>=42
+certifi

@@ -1,20 +1,21 @@
-"""Download Stack Overflow Developer Survey raw data and compute platform usage.
+"""Collect Stack Overflow Developer Survey usage results for databases and cloud platforms.
 
-For each survey year, this computes the share of respondents who said they
-worked with each database and cloud platform in the past year. The denominator
-is everyone who answered that question, which is how Stack Overflow reports it.
+Source: the official summarized results that Stack Overflow publishes in its
+public GitHub repo (StackExchange/Survey). These are the exact percentages on
+survey.stackoverflow.co: the share of respondents to each question who said
+they worked with a technology in the past year.
 
 Output: data/so_survey_usage.csv  (year, category, technology, pct_used, respondents)
 
-Years already in the output are skipped unless --force is passed. Years whose
-dataset isn't published yet (HTTP 404) are skipped, so the next scheduled run
-picks them up automatically once Stack Overflow releases them.
+Every run re-reads all years, so corrections upstream flow through. The first
+year that isn't published yet (HTTP 404) ends the loop, so a new survey is
+picked up automatically on the next run after Stack Overflow releases it.
 
-Run from the repo root:  python src/fetch_stackoverflow.py [--force]
+Run from the repo root:  python src/fetch_stackoverflow.py
+Offline (tests):         python src/fetch_stackoverflow.py --local PATH_TO_SURVEY_REPO
 """
-import io
+import json
 import sys
-import zipfile
 from pathlib import Path
 
 import pandas as pd
@@ -22,23 +23,21 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "so_survey_usage.csv"
-RAW = ROOT / "raw"
-YEARS = [2023, 2024, 2025, 2026]
-URL = "https://survey.stackoverflow.co/datasets/stack-overflow-developer-survey-{year}.zip"
+FIRST_YEAR = 2023
+URL = "https://raw.githubusercontent.com/StackExchange/Survey/main/packages/archive/{year}/json/technology.json"
 HEADERS = {"User-Agent": "AnalyticsPort/1.0 (+https://github.com/SpiderTechgt/AnalyticsPort)"}
 
-# Survey column holding "worked with in the past year" answers, per category.
-QUESTION_COLUMNS = {
-    "database": ["DatabaseHaveWorkedWith"],
-    "cloud": ["PlatformHaveWorkedWith"],
+# Question names change between survey years.
+QUESTIONS = {
+    "database": ["Database", "Databases"],
+    "cloud": ["Platform", "CloudPlat"],
 }
 
-# The platform question also lists dev tools in some years (Docker, npm...).
+# The platform question also covers dev tools (Docker, npm, Terraform...).
 # Keep only cloud providers so years stay comparable. Keys are lowercase
 # substrings of the survey's labels; values are the display names we use.
 CLOUD_PROVIDERS = {
     "amazon web services": "AWS",
-    "aws": "AWS",
     "microsoft azure": "Microsoft Azure",
     "google cloud": "Google Cloud",
     "cloudflare": "Cloudflare",
@@ -54,96 +53,91 @@ CLOUD_PROVIDERS = {
     "oracle cloud": "Oracle Cloud",
     "alibaba cloud": "Alibaba Cloud",
     "hetzner": "Hetzner",
-    "ovh": "OVH",
+    "ovh": "OVHcloud",
     "linode": "Akamai (Linode)",
     "render": "Render",
     "fly.io": "Fly.io",
     "scaleway": "Scaleway",
     "yandex cloud": "Yandex Cloud",
+    "vultr": "Vultr",
 }
+
+
+# Labels whose spelling drifts between years.
+NAME_FIXES = {"Dynamodb": "DynamoDB", "Neo4J": "Neo4j", "IBM DB2": "IBM Db2"}
 
 
 def cloud_name(label: str):
     low = label.lower()
-    if "firebase" in low and "database" in low:  # a database, not the platform
-        return None
     for key, name in CLOUD_PROVIDERS.items():
         if key in low:
             return name
     return None
 
 
-def download(year: int):
-    """Return the survey zip's bytes, or None if that year isn't published."""
-    RAW.mkdir(exist_ok=True)
-    cached = RAW / f"so_{year}.zip"
-    if cached.exists():
-        return cached.read_bytes()
-    resp = requests.get(URL.format(year=year), headers=HEADERS, timeout=300)
+def load_year(year: int, local: Path | None = None):
+    """Return the year's technology.json as a dict, or None if not published."""
+    if local is not None:
+        path = local / "packages" / "archive" / str(year) / "json" / "technology.json"
+        return json.loads(path.read_text()) if path.exists() else None
+    resp = requests.get(URL.format(year=year), headers=HEADERS, timeout=60)
     if resp.status_code == 404:
         return None
     resp.raise_for_status()
-    if not resp.content.startswith(b"PK"):  # not a zip: likely a "coming soon" page
-        return None
-    cached.write_bytes(resp.content)
-    return resp.content
+    return resp.json()
 
 
-def read_answers(zip_bytes: bytes) -> pd.DataFrame:
-    wanted = {c for cols in QUESTION_COLUMNS.values() for c in cols}
-    with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
-        name = next(n for n in zf.namelist() if n.endswith("survey_results_public.csv"))
-        with zf.open(name) as fh:
-            return pd.read_csv(fh, usecols=lambda c: c in wanted, dtype=str, low_memory=False)
+def all_respondents(question: dict):
+    """Return (rows, n) for the 'All Respondents' group, handling both file layouts."""
+    if "datasets" in question:  # 2023-2025 layout: the first dataset is All Respondents
+        ds = next(iter(question["datasets"].values()))
+        return [(r["response"], r["percent"]) for r in ds["data"]], ds["total_respondents"]
+    # 2026+ layout: one flat list, tagged with a slice index
+    slices = question["meta"]["slices"]
+    idx = next(i for i, s in enumerate(slices) if s["slice_type"] == "all")
+    rows = [(r["response"], r["pct"]) for r in question["data"] if r["slice"] == idx]
+    return rows, slices[idx]["n"]
 
 
-def usage(answers: pd.Series, category: str) -> pd.DataFrame:
-    answered = answers.dropna()
-    pairs = answered.str.split(";").explode().str.strip().rename("name").reset_index()
-    if category == "cloud":
-        pairs["name"] = pairs["name"].map(cloud_name)
-    # One respondent can reach the same provider through two labels; count them once.
-    pairs = pairs.dropna().drop_duplicates()
-    counts = pairs["name"].value_counts()
-    return pd.DataFrame({
-        "category": category,
-        "technology": counts.index,
-        "pct_used": (counts.values / len(answered) * 100).round(1),
-        "respondents": len(answered),
-    })
-
-
-def main(force: bool = False):
-    existing = pd.read_csv(OUT) if OUT.exists() else pd.DataFrame(
-        columns=["year", "category", "technology", "pct_used", "respondents"])
-    have = set(existing["year"].astype(int)) if len(existing) else set()
-    frames = [existing]
-    for year in YEARS:
-        if year in have and not force:
-            print(f"{year}: already in {OUT.name}, skipping")
+def extract(year: int, doc: dict) -> pd.DataFrame:
+    frames = []
+    for category, names in QUESTIONS.items():
+        qname = next((n for n in names if n in doc), None)
+        if qname is None:
+            print(f"{year}: no {category} question found, skipping it")
             continue
-        blob = download(year)
-        if blob is None:
-            print(f"{year}: dataset not published yet, skipping")
-            continue
-        df = read_answers(blob)
-        for category, cols in QUESTION_COLUMNS.items():
-            col = next((c for c in cols if c in df.columns), None)
-            if col is None:
-                print(f"{year}: no {category} column found, skipping that category")
-                continue
-            part = usage(df[col], category)
-            part.insert(0, "year", year)
-            frames.append(part)
-        if force:
-            frames[0] = frames[0][frames[0]["year"] != year]
-        print(f"{year}: processed {len(df):,} responses")
+        rows, n = all_respondents(doc[qname])
+        df = pd.DataFrame(rows, columns=["technology", "share"])
+        df = df[df["technology"] != "Other"]
+        df["technology"] = df["technology"].replace(NAME_FIXES)
+        if category == "cloud":
+            df["technology"] = df["technology"].map(cloud_name)
+            # Two labels can map to one provider; keep the larger share.
+            df = df.dropna().groupby("technology", as_index=False)["share"].max()
+        df["pct_used"] = (df["share"] * 100).round(1)
+        df.insert(0, "category", category)
+        df.insert(0, "year", year)
+        df["respondents"] = n
+        frames.append(df.drop(columns="share"))
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
+
+
+def main(local: Path | None = None):
+    frames, year = [], FIRST_YEAR
+    while (doc := load_year(year, local)) is not None:
+        df = extract(year, doc)
+        print(f"{year}: {len(df)} rows")
+        frames.append(df)
+        year += 1
+    print(f"{year}: not published yet")
+    if not frames:
+        raise SystemExit("no survey years found; leaving the existing file untouched")
     out = pd.concat(frames, ignore_index=True)
-    out["year"] = out["year"].astype(int)
     out = out.sort_values(["year", "category", "pct_used"], ascending=[True, True, False])
     out.to_csv(OUT, index=False)
-    print(f"wrote {OUT.relative_to(ROOT)} ({out['year'].nunique()} years)")
+    print(f"wrote {OUT.relative_to(ROOT)}: years {out['year'].min()}-{out['year'].max()}")
 
 
 if __name__ == "__main__":
-    main(force="--force" in sys.argv)
+    args = sys.argv[1:]
+    main(Path(args[args.index("--local") + 1]) if "--local" in args else None)
