@@ -152,13 +152,13 @@ def chart_cloud_share():
 def chart_lakehouse():
     df = pd.read_csv(DATA / "lakehouse_revenue_runrate.csv", parse_dates=["period_end"])
     fig, ax = plt.subplots(figsize=(9, 5))
-    for company, color in [("Databricks", ORANGE), ("Snowflake", BLUE)]:
+    for company, color in [("Databricks", ORANGE), ("Snowflake", BLUE), ("Microsoft Fabric", AQUA)]:
         d = df[df["company"] == company]
         ax.plot(d["period_end"], d["annualized_revenue_usd_billions"], color=color,
                 linewidth=2, marker="o", markersize=6)
         last = d.iloc[-1]
         ax.text(last["period_end"] + pd.Timedelta(days=20), last["annualized_revenue_usd_billions"],
-                f"{company}  ${last['annualized_revenue_usd_billions']:.1f}B",
+                f"{company}  {'>' if company == 'Microsoft Fabric' else ''}${last['annualized_revenue_usd_billions']:.1f}B",
                 va="center", fontsize=9.5, color=TEXT)
     ax.set_xlim(pd.Timestamp("2024-04-01"), pd.Timestamp("2027-04-01"))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
@@ -166,10 +166,28 @@ def chart_lakehouse():
     ax.yaxis.grid(True)
     ax.set_axisbelow(True)
     ax.set_ylabel("Annualized revenue (USD billions)")
-    ax.set_title("Databricks has overtaken Snowflake on annualized revenue", pad=22)
+    ax.set_title("Databricks has overtaken Snowflake; Microsoft Fabric passed $2B", pad=22)
     finish(fig, ax, "06_databricks_vs_snowflake.png",
-           "Databricks: self-reported run-rate. Snowflake: quarterly product revenue × 4",
-           "Databricks press releases; Snowflake Q3 FY26 & FY27 results")
+           "Databricks & Fabric: company-reported run-rate. Snowflake: quarterly product revenue × 4",
+           "Databricks press releases; Snowflake Q3 FY26 & FY27 results; Microsoft FY26 Q2 earnings call")
+
+
+def chart_fabric_customers():
+    df = pd.read_csv(DATA / "fabric_paid_customers.csv", parse_dates=["quarter_end"])
+    fig, ax = plt.subplots(figsize=(8, 4.6))
+    ax.bar(df["quarter_end"], df["paid_customers"] / 1000, width=60, color=AQUA)
+    for d, v, q in zip(df["quarter_end"], df["paid_customers"], df["fiscal_quarter"]):
+        ax.text(d, v / 1000 + 0.8, f"{v/1000:.0f}K+", ha="center", fontsize=9.5, color=TEXT)
+    ax.set_xticks(df["quarter_end"], [f"{q}\n{d:%b %Y}" for q, d in zip(df["fiscal_quarter"], df["quarter_end"])])
+    ax.set_ylim(0, 46)
+    ax.yaxis.grid(True)
+    ax.set_axisbelow(True)
+    ax.tick_params(axis="x", length=0)
+    ax.set_ylabel("Paid customers (thousands)")
+    ax.set_title("Microsoft Fabric roughly doubled its paid customers in 18 months", pad=22)
+    finish(fig, ax, "07_fabric_paid_customers.png",
+           "Customer counts Microsoft reported on earnings calls (each is \"over\" the figure shown)",
+           "Microsoft earnings calls, FY25 Q2 – FY26 Q4")
 
 
 if __name__ == "__main__":
@@ -179,3 +197,4 @@ if __name__ == "__main__":
     chart_dbengines_history()
     chart_cloud_share()
     chart_lakehouse()
+    chart_fabric_customers()
