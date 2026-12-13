@@ -122,4 +122,4 @@ Python · pandas · matplotlib · pytest · GitHub Actions
 
 ## Author
 
-**Anthony**, Business Intelligence Developer · Power BI, Microsoft Fabric (DP-600), Power Platform · Houston, TX.
+**Anthony Laymond Jr.**, Business Intelligence Developer · Power BI, Microsoft Fabric (DP-600), Power Platform · Houston, TX.
