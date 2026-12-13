@@ -1,10 +1,12 @@
 # Data sources
 
-All figures are public and were hand-collected on 2026-12-13. Each CSV maps to one source.
+All figures are public. Files marked **auto** are refreshed by the GitHub Actions workflow; the rest were hand-collected on 2026-12-13.
 
 | File | Source |
 |---|---|
-| `so2025_databases.csv`, `so2025_cloud_platforms.csv` | Stack Overflow Developer Survey 2025, Technology section, all respondents, "used in the past year" — https://survey.stackoverflow.co/2025/technology/ |
+| `so_survey_usage.csv` (**auto**) | Stack Overflow's official summarized results, `packages/archive/{year}/json/technology.json` in https://github.com/StackExchange/Survey |
+| `dbengines_monthly.csv` (**auto**) | DB-Engines Ranking, https://db-engines.com/en/ranking, one top-20 snapshot per month |
+| `so2025_databases.csv`, `so2025_cloud_platforms.csv` (fallback if the pipeline hasn't run) | Stack Overflow Developer Survey 2025, Technology section, all respondents, "used in the past year" — https://survey.stackoverflow.co/2025/technology/ |
 | `dbengines_nov2026.csv`, `dbengines_history_big4.csv` | DB-Engines Ranking (Redgate), November snapshots, as compiled in "The Database Ladder, 2026-11" — https://www.x-cmd.com/blog/261210-database-ladder/ |
 | `cloud_market_share.csv`, `cloud_market_size.csv` | Synergy Research Group / TechInsights — Q3 2026: https://www.techinsights.com/node/61958 ; Q3 2025 & Q3 2024: https://www.techtarget.com/searchcloudcomputing/news/366634757/The-big-three-grab-two-thirds-of-107B-cloud-market-in-Q3 |
 | `lakehouse_revenue_runrate.csv` | Databricks press releases & coverage (https://databricks.com/company/newsroom/press-releases/databricks-grows-65-yoy-surpasses-5-4-billion-revenue-run-rate, https://www.saastr.com/databricks-just-crossed-7b-arr-growing-80-a-30-point-acceleration-a-190b-valuation-and-the-margin-bill-for-agents/); Snowflake Q3 FY2027 results (https://quartr.com/events/snowflake-inc-snow-q3-2027_3g5aur0x) |
