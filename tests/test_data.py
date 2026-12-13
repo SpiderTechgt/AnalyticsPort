@@ -93,15 +93,16 @@ def test_survey_matches_published_2025_figures():
 
 
 def test_dbengines_parser():
-    rows = "".join(
-        f"<tr><td>{i}</td><td>{i}</td><td>{name}  Detailed vendor-provided information available</td>"
-        f"<td>Relational</td><td>{score:.2f}</td><td>{-1.25 * i:+.2f}</td></tr>"
-        for i, (name, score) in enumerate(
-            [("Oracle", 1096.15), ("MySQL", 823.23)] + [(f"DB{i}", 500 - i * 10.5) for i in range(25)], 1)
-    )
-    html = ("<table><tr><th>Rank</th><th>Prev</th><th>DBMS</th><th>Model</th><th>Score</th>"
-            f"<th>Change</th></tr>{rows}</table>")
-    df = fetch_dbengines.parse(html)
+    """Mirrors the live page: header rows sit inside the table body."""
+    systems = [("Oracle", 1068.77), ("MySQL", 812.88)] + [(f"DB{i}", 500 - i * 10.5) for i in range(25)]
+    cells = lambda *v: "<tr>" + "".join(f"<td>{x}</td>" for x in v) + "</tr>"
+    rows = cells(*["442 systems in ranking, December 2026"] * 8)
+    rows += cells("Rank", "Rank", "Rank", "DBMS", "Database Model", "Score", "Score", "Score")
+    rows += cells("Dec 2026", "Nov 2026", "Dec 2025", "DBMS", "Database Model", "Dec 2026", "Nov 2026", "Dec 2025")
+    for i, (name, score) in enumerate(systems, 1):
+        rows += cells(f"{i}.", f"{i}.", f"{i}.", f"{name}  Detailed vendor-provided information available",
+                      "Relational", f"{score:.2f}", f"{-1.25 * i:+.2f}", f"{-3.5 * i:+.2f}")
+    df = fetch_dbengines.parse(f"<table>{rows}</table>")
     fetch_dbengines.validate(df)
-    assert df.iloc[0].tolist() == [1, "Oracle", 1096.15]
+    assert df.iloc[0].tolist() == [1, "Oracle", 1068.77]
     assert len(df) == fetch_dbengines.TOP_N

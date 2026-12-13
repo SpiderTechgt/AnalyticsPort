@@ -91,35 +91,26 @@ def get(url: str) -> requests.Response:
 
 
 def parse(html: str) -> pd.DataFrame:
+    """Return the top systems from the ranking table as (rank, system, score)."""
     tables = pd.read_html(io.StringIO(html), match="Oracle")
     table = max(tables, key=len)
-    table.columns = [" ".join(map(str, c)) if isinstance(c, tuple) else str(c) for c in table.columns]
+    table = table.astype(str).apply(lambda col: col.str.strip())
 
-    # The name column is the one where some cell starts with "Oracle".
-    name_col = next(c for c in table.columns
-                    if table[c].astype(str).str.match(r"^Oracle\b").any())
-    # The current score is the first column of positive decimal numbers (ranks are
-    # integers and the change columns carry +/- signs). Header text that leaks into
-    # the rows shows up as NaN, so judge each column on its numeric cells only.
-    score_col = None
-    for c in table.columns:
-        if c == name_col:
-            continue
-        text = table[c].astype(str).str.strip()
-        nums = pd.to_numeric(text.str.replace(",", ""), errors="coerce")
-        valid = nums.dropna()
-        if (len(valid) >= TOP_N and (valid % 1 != 0).mean() > 0.5 and (valid > 0).all()
-                and not text.str.match(r"^[+-]").any()):
-            score_col = c
-            break
-    if score_col is None:
-        raise ValueError("could not find the score column. Columns: "
-                         f"{list(table.columns)}\nFirst rows:\n{table.head(6).to_string()}")
+    # The page puts its header rows inside the table body ("Rank | DBMS | Database
+    # Model | Score", then the months). Find that row and read column positions from it.
+    header_idx = next((i for i, row in table.iterrows()
+                       if "DBMS" in row.values and "Score" in row.values), None)
+    if header_idx is None:
+        raise ValueError(f"no header row with DBMS and Score. First rows:\n{table.head(4).to_string()}")
+    header = table.loc[header_idx].tolist()
+    name_col = table.columns[header.index("DBMS")]
+    score_col = table.columns[header.index("Score")]  # first Score column = current month
 
     df = pd.DataFrame({
         "system": table[name_col].map(clean_name),
-        "score": pd.to_numeric(table[score_col].astype(str).str.replace(",", ""), errors="coerce"),
-    }).dropna().drop_duplicates("system")
+        "score": pd.to_numeric(table[score_col].str.replace(",", ""), errors="coerce"),
+    }).dropna()
+    df = df[df["system"].ne("") & df["system"].ne("nan")].drop_duplicates("system")
     df = df.sort_values("score", ascending=False).head(TOP_N).reset_index(drop=True)
     df.insert(0, "rank", df.index + 1)
     return df
