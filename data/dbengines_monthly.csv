@@ -1,0 +1,21 @@
+month,rank,system,score
+2026-12,1,Oracle,1068.77
+2026-12,2,MySQL,812.88
+2026-12,3,Microsoft SQL Server,689.65
+2026-12,4,PostgreSQL,689.23
+2026-12,5,MongoDB,366.21
+2026-12,6,Snowflake,216.53
+2026-12,7,Databricks,183.79
+2026-12,8,Redis,168.06
+2026-12,9,IBM Db2,101.18
+2026-12,10,Apache Cassandra,95.61
+2026-12,11,SQLite,95.06
+2026-12,12,Elasticsearch,87.83
+2026-12,13,MariaDB,74.49
+2026-12,14,Splunk,74.35
+2026-12,15,Microsoft Azure SQL Database,67.22
+2026-12,16,Apache Hive,65.94
+2026-12,17,Microsoft Access,61.28
+2026-12,18,Amazon DynamoDB,50.25
+2026-12,19,Google BigQuery,46.76
+2026-12,20,Neo4j,45.15
