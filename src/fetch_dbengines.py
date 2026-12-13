@@ -98,20 +98,27 @@ def parse(html: str) -> pd.DataFrame:
     # The name column is the one where some cell starts with "Oracle".
     name_col = next(c for c in table.columns
                     if table[c].astype(str).str.match(r"^Oracle\b").any())
-    # The current score is the first column of decimal numbers (ranks are integers,
-    # and the change columns can be negative).
+    # The current score is the first column of positive decimal numbers (ranks are
+    # integers and the change columns carry +/- signs). Header text that leaks into
+    # the rows shows up as NaN, so judge each column on its numeric cells only.
     score_col = None
     for c in table.columns:
-        nums = pd.to_numeric(table[c], errors="coerce")
-        if nums.notna().mean() > 0.8 and (nums % 1 != 0).mean() > 0.5 and (nums > 0).all():
+        if c == name_col:
+            continue
+        text = table[c].astype(str).str.strip()
+        nums = pd.to_numeric(text.str.replace(",", ""), errors="coerce")
+        valid = nums.dropna()
+        if (len(valid) >= TOP_N and (valid % 1 != 0).mean() > 0.5 and (valid > 0).all()
+                and not text.str.match(r"^[+-]").any()):
             score_col = c
             break
     if score_col is None:
-        raise ValueError("could not find the score column")
+        raise ValueError("could not find the score column. Columns: "
+                         f"{list(table.columns)}\nFirst rows:\n{table.head(6).to_string()}")
 
     df = pd.DataFrame({
         "system": table[name_col].map(clean_name),
-        "score": pd.to_numeric(table[score_col], errors="coerce"),
+        "score": pd.to_numeric(table[score_col].astype(str).str.replace(",", ""), errors="coerce"),
     }).dropna().drop_duplicates("system")
     df = df.sort_values("score", ascending=False).head(TOP_N).reset_index(drop=True)
     df.insert(0, "rank", df.index + 1)
