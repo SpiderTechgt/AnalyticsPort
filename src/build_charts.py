@@ -61,22 +61,40 @@ def hbar(df, label_col, value_col, title, subtitle, source, name, highlight=()):
     finish(fig, ax, name, subtitle, source)
 
 
+def so_latest(category, seed_file, seed_col, label_col):
+    """Latest survey year from the automated pipeline, else the hand-entered 2025 seed."""
+    auto = DATA / "so_survey_usage.csv"
+    if auto.exists():
+        df = pd.read_csv(auto)
+        df = df[df["category"] == category]
+        if len(df):
+            year = int(df["year"].max())
+            df = df[df["year"] == year].rename(columns={"technology": label_col, "pct_used": seed_col})
+            return df[[label_col, seed_col]], year
+    return pd.read_csv(DATA / seed_file), 2025
+
+
 def chart_so_databases():
-    df = pd.read_csv(DATA / "so2025_databases.csv").nlargest(15, "pct_used_past_year")
+    df, year = so_latest("database", "so2025_databases.csv", "pct_used_past_year", "database")
+    df = df.nlargest(15, "pct_used_past_year")
+    top, second = df.iloc[0], df.iloc[1]
+    gap = top["pct_used_past_year"] - second["pct_used_past_year"]
     hbar(df, "database", "pct_used_past_year",
-         "PostgreSQL leads developer database usage by 15 points",
-         "Top 15 databases, Stack Overflow Developer Survey 2025 (all respondents)",
-         "Stack Overflow Developer Survey 2025", "01_so2025_databases.png",
-         highlight=("PostgreSQL",))
+         f"{top['database']} leads developer database usage by {gap:.0f} points",
+         f"Top 15 databases, Stack Overflow Developer Survey {year} (all respondents)",
+         f"Stack Overflow Developer Survey {year}", "01_so_databases.png",
+         highlight=(top["database"],))
 
 
 def chart_so_cloud():
-    df = pd.read_csv(DATA / "so2025_cloud_platforms.csv")
+    df, year = so_latest("cloud", "so2025_cloud_platforms.csv", "pct_used_past_year", "platform")
+    df = df.nlargest(13, "pct_used_past_year")
+    top = df.iloc[0]["platform"]
     hbar(df, "platform", "pct_used_past_year",
-         "AWS leads developer cloud usage by a wide margin",
-         "Cloud platforms used in the past year, Stack Overflow Developer Survey 2025",
-         "Stack Overflow Developer Survey 2025", "02_so2025_cloud_platforms.png",
-         highlight=("AWS",))
+         f"{top} leads developer cloud usage by a wide margin",
+         f"Cloud platforms used in the past year, Stack Overflow Developer Survey {year}",
+         f"Stack Overflow Developer Survey {year}", "02_so_cloud_platforms.png",
+         highlight=(top,))
 
 
 def chart_dbengines_change():
@@ -190,6 +208,66 @@ def chart_fabric_customers():
            "Microsoft earnings calls, FY25 Q2 – FY26 Q4")
 
 
+def chart_so_database_trend():
+    """Usage of the latest year's top 6 databases across every survey year we have."""
+    path = DATA / "so_survey_usage.csv"
+    if not path.exists():
+        return
+    df = pd.read_csv(path)
+    df = df[df["category"] == "database"]
+    years = sorted(df["year"].unique())
+    if len(years) < 2:
+        return
+    top = df[df["year"] == years[-1]].nlargest(6, "pct_used")["technology"].tolist()
+    colors = [BLUE, ORANGE, AQUA, YELLOW, "#ee7fac", "#008a17"]
+    fig, ax = plt.subplots(figsize=(9, 5.2))
+    ends = []
+    for tech, color in zip(top, colors):
+        d = df[df["technology"] == tech].sort_values("year")
+        ax.plot(d["year"], d["pct_used"], color=color, linewidth=2, marker="o", markersize=6)
+        ends.append([d["pct_used"].iloc[-1], tech, color])
+    # Spread end labels so close values don't overlap.
+    ends.sort()
+    for i in range(1, len(ends)):
+        ends[i][0] = max(ends[i][0], ends[i - 1][0] + 2.6)
+    for y, tech, _ in ends:
+        last = df[(df["technology"] == tech) & (df["year"] == years[-1])]["pct_used"].iloc[0]
+        ax.text(years[-1] + 0.08, y, f"{tech}  {last:.1f}%", va="center", fontsize=9, color=TEXT)
+    ax.set_xticks(years)
+    ax.set_xlim(years[0] - 0.2, years[-1] + 0.9)
+    ax.set_ylim(0, max(e[0] for e in ends) + 8)
+    ax.yaxis.grid(True)
+    ax.set_axisbelow(True)
+    ax.set_ylabel("% of respondents who used it in the past year")
+    ax.set_title("How developer database usage has shifted year to year", pad=22)
+    finish(fig, ax, "08_so_database_trend.png",
+           f"This year's top 6 databases, Stack Overflow Developer Survey {years[0]}–{years[-1]}",
+           "Stack Overflow Developer Survey raw data, computed by src/fetch_stackoverflow.py")
+
+
+def chart_dbengines_latest():
+    path = DATA / "dbengines_monthly.csv"
+    if not path.exists():
+        return
+    df = pd.read_csv(path)
+    month = df["month"].max()
+    d = df[df["month"] == month].nsmallest(15, "rank").sort_values("score")
+    label = pd.Timestamp(month + "-01").strftime("%B %Y")
+    fig, ax = plt.subplots(figsize=(8, 6.2))
+    ax.barh(d["system"], d["score"], color=BLUE, height=0.68)
+    for y, v in enumerate(d["score"]):
+        ax.text(v + d["score"].max() * 0.01, y, f"{v:,.0f}", va="center", fontsize=8.5, color=TEXT)
+    ax.set_xlim(0, d["score"].max() * 1.12)
+    ax.xaxis.grid(True)
+    ax.set_axisbelow(True)
+    ax.tick_params(axis="y", length=0)
+    ax.set_xlabel("DB-Engines popularity score")
+    ax.set_title(f"DB-Engines top 15, {label}", pad=22)
+    finish(fig, ax, "09_dbengines_latest.png",
+           "Refreshed automatically each month by GitHub Actions",
+           "DB-Engines Ranking (Redgate), collected by src/fetch_dbengines.py")
+
+
 if __name__ == "__main__":
     chart_so_databases()
     chart_so_cloud()
@@ -198,3 +276,5 @@ if __name__ == "__main__":
     chart_cloud_share()
     chart_lakehouse()
     chart_fabric_customers()
+    chart_so_database_trend()
+    chart_dbengines_latest()

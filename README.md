@@ -26,10 +26,10 @@ No single lens tells the whole story. Looking at all three side by side is the p
 ## Charts
 
 ### 1. Developer database usage
-![Top databases by developer usage](charts/01_so2025_databases.png)
+![Top databases by developer usage](charts/01_so_databases.png)
 
 ### 2. Developer cloud platform usage
-![Cloud platforms by developer usage](charts/02_so2025_cloud_platforms.png)
+![Cloud platforms by developer usage](charts/02_so_cloud_platforms.png)
 
 ### 3. Who gained and lost popularity in the last year
 ![DB-Engines year-over-year change](charts/03_dbengines_yoy_change.png)

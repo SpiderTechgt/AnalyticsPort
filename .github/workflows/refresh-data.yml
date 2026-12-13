@@ -1,0 +1,69 @@
+name: Refresh data and charts
+
+on:
+  schedule:
+    - cron: "17 13 3 * *"   # 13:17 UTC on the 3rd of each month, after DB-Engines publishes
+  workflow_dispatch:         # "Run workflow" button on the Actions tab
+  push:
+    branches: [main]
+    paths: ["data/**", "src/**", "tests/**", "requirements.txt"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Cache raw survey downloads
+        uses: actions/cache@v4
+        with:
+          path: raw
+          key: so-survey-raw-v1
+
+      - name: Fetch Stack Overflow survey data
+        run: python src/fetch_stackoverflow.py
+
+      # DB-Engines is scraped HTML, so a page change shouldn't block the rest of the refresh.
+      - name: Fetch DB-Engines monthly ranking
+        id: dbengines
+        continue-on-error: true
+        run: python src/fetch_dbengines.py
+
+      - name: Validate data
+        run: pytest -q
+
+      - name: Rebuild charts
+        run: python src/build_charts.py
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data charts
+          if git diff --cached --quiet; then
+            echo "No data or chart changes."
+          else
+            git commit -m "Automated refresh: data and charts ($(date -u +%Y-%m-%d))"
+            git push
+          fi
+
+      - name: Flag a DB-Engines scrape failure
+        if: steps.dbengines.outcome == 'failure'
+        run: |
+          echo "::warning::DB-Engines fetch failed; the page layout may have changed. Other data was refreshed."
