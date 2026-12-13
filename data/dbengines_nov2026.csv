@@ -1,0 +1,13 @@
+rank,system,score_nov_2026,score_nov_2025
+1,Oracle,1096.15,1239.78
+2,MySQL,823.23,865.82
+3,Microsoft SQL Server,693.53,718.87
+4,PostgreSQL,689.69,651.36
+5,MongoDB,366.14,371.68
+6,Snowflake,218.29,197.84
+7,Databricks,176.76,131.50
+8,Redis,163.29,145.09
+9,IBM Db2,102.10,119.28
+10,Apache Cassandra,98.41,102.71
+11,SQLite,94.68,104.19
+12,Elasticsearch,91.92,113.97
