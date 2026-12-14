@@ -2,7 +2,7 @@
 
 [![Refresh data and charts](https://github.com/SpiderTechgt/AnalyticsPort/actions/workflows/refresh-data.yml/badge.svg)](https://github.com/SpiderTechgt/AnalyticsPort/actions/workflows/refresh-data.yml)
 
-An automated, tested analytics pipeline that compares the **top data platforms** (databases, cloud providers and lakehouse/warehouse vendors) using three kinds of evidence:
+An automated, tested analytics project that compares the **top data platforms** (databases, cloud providers and lakehouse/warehouse vendors) using three kinds of evidence:
 
 | Lens | What it measures | Source | Updated |
 |---|---|---|---|
