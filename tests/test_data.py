@@ -106,3 +106,26 @@ def test_dbengines_parser():
     fetch_dbengines.validate(df)
     assert df.iloc[0].tolist() == [1, "Oracle", 1068.77]
     assert len(df) == fetch_dbengines.TOP_N
+
+
+# ---------- checks on the Power BI model tables ----------
+
+def test_model_tables_join_cleanly():
+    import build_model
+    tables = build_model.build()
+    dim = tables["dim_technology"]
+    assert dim["technology_key"].is_unique
+    assert dim["technology"].is_unique
+    keys = set(dim["technology_key"])
+    for name, df in tables.items():
+        if "technology_key" in df.columns and name != "dim_technology":
+            assert df["technology_key"].notna().all(), f"{name} has rows with no technology"
+            assert set(df["technology_key"]) <= keys, f"{name} has orphan keys"
+    for name, grain in {
+        "fact_survey_usage": ["date", "technology_key", "survey_question"],
+        "fact_db_ranking": ["date", "technology_key"],
+        "fact_db_history": ["date", "technology_key"],
+        "fact_cloud_share": ["date", "technology_key"],
+        "fact_platform_revenue": ["date", "technology_key"],
+    }.items():
+        assert not tables[name].duplicated(grain).any(), f"{name} has duplicate rows at its grain"

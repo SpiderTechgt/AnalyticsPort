@@ -1,0 +1,83 @@
+table fact_db_ranking
+	lineageTag: 4f6a2dee-8d4a-5be5-b5bb-33232988a25c
+
+	measure 'DB-Engines Score' = SUM ( fact_db_ranking[score] )
+		formatString: #,0.0
+		displayFolder: DB-Engines
+		lineageTag: fc1bd615-c61f-504a-9f5c-e3f8209e49b3
+
+	measure 'Latest Ranking Month' = CALCULATE ( MAX ( fact_db_ranking[date] ), REMOVEFILTERS () )
+		formatString: mmm yyyy
+		displayFolder: DB-Engines
+		lineageTag: 2fe14b80-b84c-58af-bed8-6ab803e6067e
+
+	measure 'DB-Engines Score (Latest)' =
+			VAR LatestMonth = [Latest Ranking Month]
+			RETURN
+			    CALCULATE ( [DB-Engines Score], REMOVEFILTERS ( dim_date ), dim_date[Date] = LatestMonth )
+		formatString: #,0.0
+		displayFolder: DB-Engines
+		lineageTag: d61d4613-496c-54fc-a421-8f2b5e802afd
+
+	measure 'DB-Engines Rank (Latest)' =
+			VAR LatestMonth = [Latest Ranking Month]
+			RETURN
+			    CALCULATE ( MIN ( fact_db_ranking[rank] ), REMOVEFILTERS ( dim_date ), dim_date[Date] = LatestMonth )
+		formatString: 0
+		displayFolder: DB-Engines
+		lineageTag: d2ea1ba5-929f-5a4b-914d-609b205b7b5f
+
+	column date
+		dataType: dateTime
+		formatString: Short Date
+		isHidden
+		lineageTag: 3187a590-aaf3-5cde-90ef-a133dbf4f119
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+	column technology_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 39265341-73e9-5eda-a17d-44b605c35dda
+		summarizeBy: none
+		sourceColumn: technology_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column rank
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 06749a34-d98a-5fd2-a1e0-98924d8f5877
+		summarizeBy: none
+		sourceColumn: rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column score
+		dataType: double
+		formatString: #,0.00
+		isHidden
+		lineageTag: 3019841b-3816-5308-b041-f71ee0e124fb
+		summarizeBy: none
+		sourceColumn: score
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_db_ranking = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        Web.Contents(BaseUrl, [RelativePath = "fact_db_ranking.csv"]),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{"date", type date}, {"technology_key", Int64.Type}, {"rank", Int64.Type}, {"score", type number}}, "en-US")
+				in
+				    ChangedTypes
+
+	annotation PBI_ResultType = Table

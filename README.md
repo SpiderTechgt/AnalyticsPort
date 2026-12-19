@@ -34,9 +34,10 @@ No single lens tells the whole story. Looking at all three side by side is the p
  schedule ─┤                                                            │
  or push   │  1. fetch_stackoverflow.py  → data/so_survey_usage.csv     │
            │  2. fetch_dbengines.py      → data/dbengines_monthly.csv   │
-           │  3. pytest                  (data checks; stops on failure)│
-           │  4. build_charts.py         → charts/*.png                 │
-           │  5. commit + push, only if anything changed                │
+           │  3. build_model.py          → data/model/*.csv (star schema)│
+           │  4. pytest                  (data checks; stops on failure)│
+           │  5. build_charts.py         → charts/*.png                 │
+           │  6. commit + push, only if anything changed                │
            └────────────────────────────────────────────────────────────┘
 ```
 
@@ -44,6 +45,7 @@ No single lens tells the whole story. Looking at all three side by side is the p
 - **Stack Overflow:** reads the official summarized results that Stack Overflow publishes in its [StackExchange/Survey](https://github.com/StackExchange/Survey) repo. It handles both the 2023–2025 and the 2026 file layouts. A new survey year is picked up automatically once it's published.
 - **DB-Engines:** stores one top-20 snapshot per month, so the history builds up over time. The script finds the table's columns by their headers, so layout changes are less likely to break it. DB-Engines' server doesn't send its full certificate chain, so the script fetches the missing certificates itself and still verifies the connection fully.
 - **Checks before charts:** `pytest` confirms value ranges and checks for duplicates and broken schemas. It also checks that the pipeline reproduces Stack Overflow's published 2025 figures exactly (PostgreSQL 55.6%, AWS 43.3%). If any check fails, nothing is committed.
+- **Star schema for Power BI:** `build_model.py` reshapes the raw files into one technology dimension and seven fact tables, mapping each source's spelling of a platform to a single key. Tests fail the refresh if any fact row has no matching technology or duplicates its grain.
 - **Fault isolation:** if DB-Engines changes its page, that step logs a warning and the rest of the refresh still runs.
 
 ---
@@ -79,6 +81,10 @@ No single lens tells the whole story. Looking at all three side by side is the p
 
 ---
 
+## Power BI version
+
+The [`powerbi/`](powerbi/) folder holds a Power BI Project (PBIP) built on the same data. Its semantic model is saved as plain-text TMDL: a star schema with a shared technology and date dimension, 23 DAX measures, and a live connection to this repo's `data/model/` tables, so it stays current with every monthly refresh. See [`powerbi/README.md`](powerbi/README.md) for the model diagram, measures and how to open it.
+
 ## Project structure
 
 ```
@@ -87,9 +93,12 @@ AnalyticsPort/
 ├── src/
 │   ├── fetch_stackoverflow.py           # Survey results, all years
 │   ├── fetch_dbengines.py               # Monthly DB-Engines snapshot
+│   ├── build_model.py                   # Star-schema tables for Power BI
 │   └── build_charts.py                  # Reads /data, writes /charts
 ├── tests/test_data.py                   # Data checks + parser unit tests
 ├── data/                                # Tidy CSVs + SOURCES.md
+│   └── model/                           # Dimension and fact tables
+├── powerbi/                             # Power BI Project (TMDL model)
 └── charts/                              # Generated PNGs
 ```
 
@@ -101,6 +110,7 @@ cd AnalyticsPort
 pip install -r requirements.txt
 python src/fetch_stackoverflow.py
 python src/fetch_dbengines.py
+python src/build_model.py
 pytest -q
 python src/build_charts.py
 ```
@@ -118,7 +128,7 @@ Full source links are in [`data/SOURCES.md`](data/SOURCES.md).
 
 ## Tools
 
-Python · pandas · matplotlib · pytest · GitHub Actions
+Python · pandas · matplotlib · pytest · GitHub Actions · Power BI · DAX · TMDL
 
 ## Author
 

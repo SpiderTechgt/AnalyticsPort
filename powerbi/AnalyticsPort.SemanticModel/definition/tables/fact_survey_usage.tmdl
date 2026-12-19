@@ -1,0 +1,116 @@
+table fact_survey_usage
+	lineageTag: 2102f75c-d84a-562a-a2ed-faead01bbb62
+
+	measure 'Survey Usage %' = DIVIDE ( AVERAGE ( fact_survey_usage[pct_used] ), 100 )
+		formatString: 0.0%
+		displayFolder: Stack Overflow survey
+		lineageTag: 2d041af6-a2b3-5a8b-b6ae-2875ea893bea
+
+	measure 'Latest Survey Year' = YEAR ( CALCULATE ( MAX ( fact_survey_usage[date] ), REMOVEFILTERS () ) )
+		formatString: 0
+		displayFolder: Stack Overflow survey
+		lineageTag: 16ea4aa3-cdf3-5cb9-877e-a38791d0370d
+
+	measure 'Survey Usage % (Latest)' =
+			VAR LatestYear = [Latest Survey Year]
+			RETURN
+			    CALCULATE ( [Survey Usage %], REMOVEFILTERS ( dim_date ), dim_date[Year] = LatestYear )
+		formatString: 0.0%
+		displayFolder: Stack Overflow survey
+		lineageTag: d0bfe8d2-ef11-5242-88fa-699a83dcafa2
+
+	measure 'Survey Usage Change (pts)' =
+			VAR LatestYear = [Latest Survey Year]
+			VAR CurrentYear =
+			    CALCULATE ( [Survey Usage %], REMOVEFILTERS ( dim_date ), dim_date[Year] = LatestYear )
+			VAR PriorYear =
+			    CALCULATE ( [Survey Usage %], REMOVEFILTERS ( dim_date ), dim_date[Year] = LatestYear - 1 )
+			RETURN
+			    IF ( NOT ISBLANK ( CurrentYear ) && NOT ISBLANK ( PriorYear ), CurrentYear - PriorYear )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Stack Overflow survey
+		lineageTag: 4bcf858c-48b5-5680-be19-05452b9b7e48
+
+	measure 'Survey Rank (Latest)' =
+			IF (
+			    NOT ISBLANK ( [Survey Usage % (Latest)] ),
+			    RANKX ( ALLSELECTED ( dim_technology[technology] ), [Survey Usage % (Latest)], , DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: Stack Overflow survey
+		lineageTag: 0cbaa87e-b4ee-5466-ab2c-a6f19906be62
+
+	measure 'Survey Leader' =
+			VAR Ranked =
+			    TOPN (
+			        1,
+			        ADDCOLUMNS ( ALLSELECTED ( dim_technology[technology] ), "@usage", [Survey Usage % (Latest)] ),
+			        [@usage], DESC
+			    )
+			RETURN
+			    MAXX ( Ranked, dim_technology[technology] )
+		displayFolder: Stack Overflow survey
+		lineageTag: c30c68ea-c321-5b81-9bec-6693ae2cec7e
+
+	column date
+		dataType: dateTime
+		formatString: Short Date
+		isHidden
+		lineageTag: 59bf8d2c-8aa4-5414-aee8-c7eb7fb3e702
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+	column technology_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: e7ac6a9e-cc8d-5004-b75e-14782ed5e2c1
+		summarizeBy: none
+		sourceColumn: technology_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column survey_question
+		dataType: string
+		lineageTag: 1654d556-cdd2-57ad-94e3-284d4127aea9
+		summarizeBy: none
+		sourceColumn: survey_question
+
+		annotation SummarizationSetBy = Automatic
+
+	column pct_used
+		dataType: double
+		formatString: 0.0
+		isHidden
+		lineageTag: 6e69ad22-ae97-57ce-9b27-1cc65f16f643
+		summarizeBy: none
+		sourceColumn: pct_used
+
+		annotation SummarizationSetBy = Automatic
+
+	column respondents
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: ba680e87-2b1f-5ef9-8087-db2669dd2e8e
+		summarizeBy: none
+		sourceColumn: respondents
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_survey_usage = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        Web.Contents(BaseUrl, [RelativePath = "fact_survey_usage.csv"]),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{"date", type date}, {"technology_key", Int64.Type}, {"survey_question", type text}, {"pct_used", type number}, {"respondents", Int64.Type}}, "en-US")
+				in
+				    ChangedTypes
+
+	annotation PBI_ResultType = Table

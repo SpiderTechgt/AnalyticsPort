@@ -1,0 +1,51 @@
+relationship f5e5d3a1-07ab-5ed1-9586-e33fafa43318
+	fromColumn: fact_survey_usage.technology_key
+	toColumn: dim_technology.technology_key
+
+relationship 6b47142f-d7a6-5708-af56-505d4b72ab10
+	fromColumn: fact_survey_usage.date
+	toColumn: dim_date.Date
+
+relationship a06324f5-e797-5188-a7b3-13e763e53f11
+	fromColumn: fact_db_ranking.technology_key
+	toColumn: dim_technology.technology_key
+
+relationship 495afff9-1a13-52de-89d7-915167669cd0
+	fromColumn: fact_db_ranking.date
+	toColumn: dim_date.Date
+
+relationship 56d6e7b2-194d-5dca-97d7-376b1532f4f3
+	fromColumn: fact_db_history.technology_key
+	toColumn: dim_technology.technology_key
+
+relationship fac3451d-7772-5c11-9d16-3256f1cb76f4
+	fromColumn: fact_db_history.date
+	toColumn: dim_date.Date
+
+relationship 81bef61b-1ff9-5a56-809d-e23c34c0e2f3
+	fromColumn: fact_cloud_share.technology_key
+	toColumn: dim_technology.technology_key
+
+relationship c319df7b-9895-5324-a858-573984f77090
+	fromColumn: fact_cloud_share.date
+	toColumn: dim_date.Date
+
+relationship e51d05fe-4c7f-5559-8342-1729788758c0
+	fromColumn: fact_cloud_spend.date
+	toColumn: dim_date.Date
+
+relationship 03c20009-dd7f-5257-b311-302d1d3b0710
+	fromColumn: fact_platform_revenue.technology_key
+	toColumn: dim_technology.technology_key
+
+relationship 19daf083-a271-51ce-aaf5-c5625bb0dcf8
+	fromColumn: fact_platform_revenue.date
+	toColumn: dim_date.Date
+
+relationship 3bf0f0cd-3e7a-5235-b022-d7d1086a3ed4
+	fromColumn: fact_fabric_customers.technology_key
+	toColumn: dim_technology.technology_key
+
+relationship 63734a25-acd7-5444-b9c9-737d00a62d63
+	fromColumn: fact_fabric_customers.date
+	toColumn: dim_date.Date

@@ -1,0 +1,10 @@
+date,technology_key,run_rate_usd_b,basis
+2024-06-30,15,2.4,company-reported revenue run-rate
+2025-07-31,15,3.7,company-reported revenue run-rate
+2025-09-30,15,4.0,company-reported revenue run-rate
+2025-12-31,15,4.8,company-reported revenue run-rate
+2026-02-09,15,5.4,company-reported revenue run-rate
+2026-07-31,15,7.0,company-reported revenue run-rate (Q2 FY27)
+2025-10-31,55,4.64,quarterly product revenue x4 (Q3 FY26: $1.16B)
+2026-10-31,55,6.73,quarterly product revenue x4 (Q3 FY27: $1.682B)
+2025-12-31,37,2.0,"Microsoft-reported annual revenue run-rate (""over $2 billion"", FY26 Q2)"

@@ -13,6 +13,8 @@ All figures are public. Files marked **auto** are refreshed by the GitHub Action
 
 | `fabric_paid_customers.csv`, Fabric row of `lakehouse_revenue_runrate.csv` | Microsoft earnings call transcripts: FY25 Q2 (https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/TranscriptFY25Q2), FY25 Q3 (https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/TranscriptFY25Q3), FY25 Q4 (https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/TranscriptQandAFY25q4), FY26 Q2 (https://finance.yahoo.com/news/microsoft-q2-earnings-call-highlights-010010532.html), FY26 Q4 (https://futurumgroup.com/insights/microsoft-q4-fy-2026-ai-demand-accelerates-azure-and-enterprise-growth/) |
 
+`data/model/*.csv` (**auto**) are built from the files above by `src/build_model.py` for the Power BI model; they add no new data.
+
 ## Caveats
 - DB-Engines scores measure *popularity signals* (search, jobs, Q&A, social), not installs or revenue.
 - Stack Overflow respondents skew toward individual developers; enterprise platforms (Snowflake, Databricks, Redshift) are under-represented.

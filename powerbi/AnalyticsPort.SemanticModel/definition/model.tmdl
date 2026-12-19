@@ -1,0 +1,21 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["BaseUrl", "dim_technology", "fact_survey_usage", "fact_db_ranking", "fact_db_history", "fact_cloud_share", "fact_cloud_spend", "fact_platform_revenue", "fact_fabric_customers"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table dim_date
+ref table dim_technology
+ref table fact_survey_usage
+ref table fact_db_ranking
+ref table fact_db_history
+ref table fact_cloud_share
+ref table fact_cloud_spend
+ref table fact_platform_revenue
+ref table fact_fabric_customers

@@ -1,0 +1,64 @@
+technology_key,technology,category,vendor,is_microsoft
+1,AWS,Cloud platform,Amazon,No
+2,Akamai (Linode),Cloud platform,Akamai,No
+3,Alibaba Cloud,Cloud platform,Alibaba,No
+4,Amazon Redshift,Data platform,Amazon,No
+5,Apache Hive,Database,Apache Hive,No
+6,BigQuery,Data platform,Google,No
+7,Cassandra,Database,Cassandra,No
+8,ClickHouse,Database,ClickHouse,No
+9,Cloud Firestore,Database,Google,No
+10,Cloudflare,Cloud platform,Cloudflare,No
+11,CockroachDB,Database,CockroachDB,No
+12,Cosmos DB,Database,Microsoft,Yes
+13,CouchDB,Database,CouchDB,No
+14,Couchbase,Database,Couchbase,No
+15,Databricks,Data platform,Databricks,No
+16,Datomic,Database,Datomic,No
+17,DigitalOcean,Cloud platform,DigitalOcean,No
+18,DuckDB,Database,DuckDB,No
+19,DynamoDB,Database,Amazon,No
+20,Elasticsearch,Database,Elasticsearch,No
+21,EventStoreDB,Database,EventStoreDB,No
+22,Firebase,Cloud platform,Google,No
+23,Firebase Realtime Database,Database,Google,No
+24,Firebird,Database,Firebird,No
+25,Fly.io,Cloud platform,Fly.io,No
+26,Google Cloud,Cloud platform,Google,No
+27,H2,Database,H2,No
+28,Heroku,Cloud platform,Heroku,No
+29,Hetzner,Cloud platform,Hetzner,No
+30,IBM Cloud,Cloud platform,IBM,No
+31,IBM Db2,Database,IBM,No
+32,InfluxDB,Database,InfluxDB,No
+33,MariaDB,Database,MariaDB,No
+34,Microsoft Access,Database,Microsoft,Yes
+35,Microsoft Azure,Cloud platform,Microsoft,Yes
+36,Microsoft Azure SQL Database,Database,Microsoft,Yes
+37,Microsoft Fabric,Data platform,Microsoft,Yes
+38,Microsoft SQL Server,Database,Microsoft,Yes
+39,MongoDB,Database,MongoDB,No
+40,MySQL,Database,Oracle,No
+41,Neo4j,Database,Neo4j,No
+42,Netlify,Cloud platform,Netlify,No
+43,OVHcloud,Cloud platform,OVHcloud,No
+44,Oracle,Database,Oracle,No
+45,Oracle Cloud,Cloud platform,Oracle,No
+46,Pocketbase,Database,Pocketbase,No
+47,PostgreSQL,Database,PostgreSQL,No
+48,Presto,Database,Presto,No
+49,Railway,Cloud platform,Railway,No
+50,RavenDB,Database,RavenDB,No
+51,Redis,Database,Redis,No
+52,Render,Cloud platform,Render,No
+53,SQLite,Database,SQLite,No
+54,Scaleway,Cloud platform,Scaleway,No
+55,Snowflake,Data platform,Snowflake,No
+56,Solr,Database,Solr,No
+57,Splunk,Database,Splunk,No
+58,Supabase,Database,Supabase,No
+59,TiDB,Database,TiDB,No
+60,Valkey,Database,Valkey,No
+61,Vercel,Cloud platform,Vercel,No
+62,Vultr,Cloud platform,Vultr,No
+63,Yandex Cloud,Cloud platform,Yandex Cloud,No

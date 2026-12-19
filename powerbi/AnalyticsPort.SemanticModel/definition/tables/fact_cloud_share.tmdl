@@ -1,0 +1,72 @@
+table fact_cloud_share
+	lineageTag: 1106ea35-4e48-5e5f-99b8-906f52b23ff9
+
+	measure 'Cloud Share %' = DIVIDE ( SUM ( fact_cloud_share[share_pct] ), 100 )
+		formatString: 0%
+		displayFolder: Cloud market
+		lineageTag: 98099e67-6c83-53a9-966f-9be5399e7fae
+
+	measure 'Cloud Share % (Latest)' =
+			VAR LatestQuarter = CALCULATE ( MAX ( fact_cloud_share[date] ), REMOVEFILTERS () )
+			RETURN
+			    CALCULATE ( [Cloud Share %], REMOVEFILTERS ( dim_date ), dim_date[Date] = LatestQuarter )
+		formatString: 0%
+		displayFolder: Cloud market
+		lineageTag: 9d10cf9a-8d52-5d63-8d46-105a6058e39c
+
+	measure 'Cloud Share Change (pts)' =
+			VAR LatestQuarter = CALCULATE ( MAX ( fact_cloud_share[date] ), REMOVEFILTERS () )
+			VAR CurrentShare =
+			    CALCULATE ( [Cloud Share %], REMOVEFILTERS ( dim_date ), dim_date[Date] = LatestQuarter )
+			VAR PriorShare =
+			    CALCULATE ( [Cloud Share %], REMOVEFILTERS ( dim_date ), dim_date[Date] = EDATE ( LatestQuarter, -12 ) )
+			RETURN
+			    IF ( NOT ISBLANK ( PriorShare ), CurrentShare - PriorShare )
+		formatString: +0%;-0%;0%
+		displayFolder: Cloud market
+		lineageTag: f2ebef9d-9646-57d8-a746-d9f9faa2196f
+
+	column date
+		dataType: dateTime
+		formatString: Short Date
+		isHidden
+		lineageTag: 1339e095-d7f8-578f-bd56-81fe95d09bfa
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+	column technology_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 697850e4-ac4f-5d51-8451-4011657f8d80
+		summarizeBy: none
+		sourceColumn: technology_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column share_pct
+		dataType: double
+		formatString: 0
+		isHidden
+		lineageTag: d7f84cf0-5599-5a45-a60e-37f93c50fb88
+		summarizeBy: none
+		sourceColumn: share_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_cloud_share = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        Web.Contents(BaseUrl, [RelativePath = "fact_cloud_share.csv"]),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{"date", type date}, {"technology_key", Int64.Type}, {"share_pct", type number}}, "en-US")
+				in
+				    ChangedTypes
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,59 @@
+table dim_technology
+	lineageTag: e704ad78-3367-5567-b4b1-21ce230ecde6
+
+	column technology_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 8ab9a028-403c-51e8-aa4f-c388e56cff14
+		summarizeBy: none
+		sourceColumn: technology_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column technology
+		dataType: string
+		lineageTag: d53ee7d6-2a62-5475-8427-f04a1c2c5c54
+		summarizeBy: none
+		sourceColumn: technology
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: c1dcb456-983b-5827-86c5-eba75dddcfbd
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column vendor
+		dataType: string
+		lineageTag: e76f7d8d-4cd9-5136-bc21-e8182e29166b
+		summarizeBy: none
+		sourceColumn: vendor
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_microsoft
+		dataType: string
+		lineageTag: 99329883-21e9-58b5-8b6f-4ff0fca7b60d
+		summarizeBy: none
+		sourceColumn: is_microsoft
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_technology = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        Web.Contents(BaseUrl, [RelativePath = "dim_technology.csv"]),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{"technology_key", Int64.Type}, {"technology", type text}, {"category", type text}, {"vendor", type text}, {"is_microsoft", type text}}, "en-US")
+				in
+				    ChangedTypes
+
+	annotation PBI_ResultType = Table

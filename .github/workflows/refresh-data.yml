@@ -40,6 +40,9 @@ jobs:
         continue-on-error: true
         run: python src/fetch_dbengines.py
 
+      - name: Build Power BI model tables
+        run: python src/build_model.py
+
       - name: Validate data
         run: pytest -q
 
