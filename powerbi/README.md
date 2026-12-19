@@ -69,6 +69,10 @@ The "(Latest)" measures find the most recent period in their own fact table, so 
 2. Clone or download this repo and open `powerbi/AnalyticsPort.pbip`.
 3. Click **Refresh**. If asked how to connect to `raw.githubusercontent.com`, choose **Anonymous**.
 
+## Theme
+
+The report uses a **Spider Tech** theme: a black page with white visuals and red accents. In Power BI Desktop, go to **View → Themes → Browse for themes** and pick `SpiderTech.theme.json` from this folder. Then add `spidertech-logo.png` to the top-left corner of each page with **Insert → Image**.
+
 ## Report pages
 
 | Page | Visuals |
