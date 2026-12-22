@@ -71,7 +71,7 @@ The "(Latest)" measures find the most recent period in their own fact table, so 
 
 ## Theme
 
-The report uses a **Spider Tech** theme: a black page with white visuals and red accents. In Power BI Desktop, go to **View → Themes → Browse for themes** and pick `SpiderTech.theme.json` from this folder. Then add `spidertech-logo.png` to the top-left corner of each page with **Insert → Image**.
+The report uses a **LaymondAraña** theme: a black page with white visuals and red accents. In Power BI Desktop, go to **View → Themes → Browse for themes** and pick `LaymondArana.theme.json` from this folder. Then add `laymondarana-logo.png` to the top-left corner of each page with **Insert → Image**.
 
 ## Report pages
 
