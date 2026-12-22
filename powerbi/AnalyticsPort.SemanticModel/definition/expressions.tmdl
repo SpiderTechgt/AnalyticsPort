@@ -1,4 +1,4 @@
-expression BaseUrl = "https://raw.githubusercontent.com/SpiderTechgt/AnalyticsPort/main/data/model/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+expression BaseUrl = "https://raw.githubusercontent.com/LaymondArana/AnalyticsPort/main/data/model/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: da4cc3a4-6fb7-57d1-b421-1de136ae1dcd
 
 	annotation PBI_ResultType = Text

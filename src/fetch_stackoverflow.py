@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "so_survey_usage.csv"
 FIRST_YEAR = 2023
 URL = "https://raw.githubusercontent.com/StackExchange/Survey/main/packages/archive/{year}/json/technology.json"
-HEADERS = {"User-Agent": "AnalyticsPort/1.0 (+https://github.com/SpiderTechgt/AnalyticsPort)"}
+HEADERS = {"User-Agent": "AnalyticsPort/1.0 (+https://github.com/LaymondArana/AnalyticsPort)"}
 
 # Question names change between survey years.
 QUESTIONS = {

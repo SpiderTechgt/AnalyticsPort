@@ -23,7 +23,7 @@ from cryptography.x509.oid import AuthorityInformationAccessOID
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "dbengines_monthly.csv"
 URL = "https://db-engines.com/en/ranking"
-HEADERS = {"User-Agent": "AnalyticsPort/1.0 (+https://github.com/SpiderTechgt/AnalyticsPort)"}
+HEADERS = {"User-Agent": "AnalyticsPort/1.0 (+https://github.com/LaymondArana/AnalyticsPort)"}
 TOP_N = 20
 
 

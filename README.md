@@ -1,6 +1,6 @@
 # AnalyticsPort: The Data Platform Landscape, 2023–2026
 
-[![Refresh data and charts](https://github.com/SpiderTechgt/AnalyticsPort/actions/workflows/refresh-data.yml/badge.svg)](https://github.com/SpiderTechgt/AnalyticsPort/actions/workflows/refresh-data.yml)
+[![Refresh data and charts](https://github.com/LaymondArana/AnalyticsPort/actions/workflows/refresh-data.yml/badge.svg)](https://github.com/LaymondArana/AnalyticsPort/actions/workflows/refresh-data.yml)
 
 An automated, tested analytics project that compares the **top data platforms** (databases, cloud providers and lakehouse/warehouse vendors) using three kinds of evidence:
 
@@ -105,7 +105,7 @@ AnalyticsPort/
 ## Run it yourself
 
 ```bash
-git clone https://github.com/SpiderTechgt/AnalyticsPort.git
+git clone https://github.com/LaymondArana/AnalyticsPort.git
 cd AnalyticsPort
 pip install -r requirements.txt
 python src/fetch_stackoverflow.py
